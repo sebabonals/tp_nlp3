@@ -1,0 +1,48 @@
+{"qid": "q01", "query": "¿Qué indica un RSI 70 o superior?"}
+{"qid": "q02", "query": "zona de sobreventa RSI 30"}
+{"qid": "q03", "query": "divergencia bajista entre precio y RSI"}
+{"qid": "q04", "query": "cruce de EMA 20 sobre EMA 50"}
+{"qid": "q05", "query": "retroceso del precio a la media móvil en tendencia alcista"}
+{"qid": "q06", "query": "histograma MACD positivo y cruce con la línea de señal"}
+{"qid": "q07", "query": "MACD 12 26 9 cómo se calcula"}
+{"qid": "q08", "query": "dónde colocar el stop con 1.5×ATR"}
+{"qid": "q09", "query": "stop a 2 ATR más conservador"}
+{"qid": "q10", "query": "take profit a 3 ATR relación riesgo beneficio 2"}
+{"qid": "q11", "query": "R/R mínimo de 2 y tasa de acierto necesaria"}
+{"qid": "q12", "query": "cuánto capital arriesgar por operación 1%"}
+{"qid": "q13", "query": "cuándo es mejor no operar con señales mixtas"}
+{"qid": "q14", "query": "fecha del halving de abril de 2024"}
+{"qid": "q15", "query": "máximos de ciclo después del halving"}
+{"qid": "q16", "query": "caída del 12 de marzo de 2020"}
+{"qid": "q17", "query": "aprobación de ETF spot de bitcoin enero 2024"}
+{"qid": "q18", "query": "colapso de FTX noviembre 2022"}
+{"qid": "q19", "query": "Fear & Greed miedo extremo por debajo de 25"}
+{"qid": "q20", "query": "codicia extrema como señal contrarian"}
+{"qid": "q21", "query": "deslizamiento del stop en eventos de alto impacto"}
+{"qid": "q22", "query": "confirmar tendencia con medias móviles antes de un long"}
+{"qid": "q23", "query": "bandas de Bollinger estrechas squeeze"}
+{"qid": "q24", "query": "el precio camina sobre la banda superior"}
+{"qid": "q25", "query": "cómo se calcula el indicador %b"}
+{"qid": "q26", "query": "volumen que confirma una ruptura de resistencia"}
+{"qid": "q27", "query": "On Balance Volume de Granville"}
+{"qid": "q28", "query": "resistencia rota que pasa a actuar como soporte"}
+{"qid": "q29", "query": "números redondos como 60.000 dólares"}
+{"qid": "q30", "query": "falsa ruptura o trampa alcista"}
+{"qid": "q31", "query": "máximos y mínimos crecientes en la tendencia primaria"}
+{"qid": "q32", "query": "cuánto BTC comprar arriesgando el 1% de 10.000 dólares"}
+{"qid": "q33", "query": "criterio de Kelly para dimensionar posiciones"}
+{"qid": "q34", "query": "usar el gráfico diario para filtrar entradas en 4 horas"}
+{"qid": "q35", "query": "sistema Triple Screen de Elder"}
+{"qid": "q36", "query": "flujos del ETF IBIT de BlackRock"}
+{"qid": "q37", "query": "salidas del GBTC de Grayscale"}
+{"qid": "q38", "query": "funding rate positivo y liquidaciones en cascada"}
+{"qid": "q39", "query": "open interest de futuros perpetuos"}
+{"qid": "q40", "query": "aversión a las pérdidas y efecto disposición"}
+{"qid": "q41", "query": "FOMO y exceso de confianza al operar"}
+{"qid": "q42", "query": "sesgo de anticipación look-ahead en un backtest"}
+{"qid": "q43", "query": "sobreajuste y análisis walk-forward"}
+{"qid": "q44", "query": "dominancia de bitcoin frente al resto del mercado"}
+{"qid": "q45", "query": "¿cuándo se lanzó USDT?"}
+{"qid": "q46", "query": "el mercado está muy tranquilo y la volatilidad se comprimió, ¿qué suele venir después?"}
+{"qid": "q47", "query": "me cuesta cerrar una operación que va perdiendo"}
+{"qid": "q48", "query": "probé mi estrategia con datos pasados y salió perfecta, ¿puede estar mal?"}

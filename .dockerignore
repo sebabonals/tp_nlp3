@@ -1,0 +1,22 @@
+# Secretos: nunca entran a la imagen (las claves llegan por env_file).
+.env
+.env.*
+!.env.example
+
+# Entorno y cachés locales
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.git/
+.DS_Store
+logs/
+
+# No se usan en la imagen de la API (imagen mínima)
+tests/
+eval/
+docs/
+infra/
+ui/
+.streamlit/
+*.zip

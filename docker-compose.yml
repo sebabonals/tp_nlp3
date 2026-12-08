@@ -1,0 +1,178 @@
+# Uso:
+#   docker compose --profile minio up --build      # API + almacén S3 local (MinIO) en el mismo equipo
+#   docker compose up --build                      # API contra un S3/MinIO remoto configurado en .env
+#   docker compose --profile demo up demo          # demo sin claves: LLM simulado, datos sintéticos, sin S3
+#   docker compose run --rm api python -m app.rag.ingest   # reconstruir el índice en el almacén
+#
+# La API no guarda nada en disco: índice, auditoría y modelos van al bucket S3.
+# Con el perfil `minio`, los datos del bucket quedan en el volumen `minio-data` (en este equipo);
+# se borran con: docker compose --profile minio down -v
+# Consola web de MinIO: http://127.0.0.1:9001 (usuario y contraseña de administrador de .env).
+
+name: api-agentes-btc
+
+# Endurecimiento común (Clase V: contenedores mínimos con cuotas de CPU/memoria/procesos).
+x-hardening: &hardening
+  read_only: true            # sistema de archivos del contenedor en solo lectura
+  tmpfs:
+    - /tmp
+  cap_drop:
+    - ALL                    # sin capacidades de Linux
+  security_opt:
+    - no-new-privileges:true
+  pids_limit: 256
+  restart: unless-stopped
+
+x-minio-image: &minio-image
+  # MinIO dejó de publicar imágenes y binarios de su edición comunitaria (2025) y archivó el proyecto.
+  # coollabsio/minio es la reconstrucción del equipo de Coolify, compilada desde el código del release.
+  # RELEASE.2025-10-15 es el último release y corrige CVE-2025-62506 (las versiones anteriores, como
+  # 2025-04-22, son vulnerables). No va a recibir más parches: usar solo en local o detrás de una red privada.
+  # Fijada por tag y digest: se descarga exactamente la imagen revisada.
+  image: coollabsio/minio:RELEASE.2025-10-15T17-29-55Z@sha256:69b55a1c1c5dc285ce04db96689f5b2102317fc77a50680a1874ca6efd1c87f9
+
+services:
+  api:
+    <<: *hardening
+    build: .
+    image: api-agentes-btc:latest
+    user: "1000:1000"
+    mem_limit: 4g
+    cpus: 4
+    env_file: .env
+    environment:
+      # Endpoint visto desde el contenedor: `minio:9000` con el perfil minio, o el remoto de .env.
+      S3_ENDPOINT: ${S3_ENDPOINT_DOCKER:-${S3_ENDPOINT:-minio:9000}}
+    tmpfs:
+      - /tmp:size=1g         # modelos temporales (se cargan en RAM y se borran)
+    ports:
+      - "127.0.0.1:8000:8000"   # solo accesible desde tu computadora
+    extra_hosts:
+      # Para modelos locales en el host: LLM_BASE_URL=http://host.docker.internal:11434/v1 (Ollama)
+      # o http://host.docker.internal:1234/v1 (LM Studio)
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      minio-init:
+        condition: service_completed_successfully
+        required: false      # sin el perfil minio, la API usa el S3 remoto de .env
+
+  demo:
+    <<: *hardening
+    profiles: ["demo"]
+    image: api-agentes-btc:latest
+    build: .
+    user: "1000:1000"
+    mem_limit: 2g
+    environment:
+      API_KEYS: demo
+      LLM_PROVIDER: fake
+      DATA_MODE: offline
+      STORAGE: memory        # la demo no persiste nada
+    ports:
+      - "127.0.0.1:8001:8000"
+
+  # --- Almacén S3 local (opcional) ---
+  # Chequeo previo: si falta alguna credencial, `up` falla con
+  #   service "minio-credenciales" didn't complete successfully: exit 1
+  # y `docker compose --profile minio logs minio-credenciales` dice cuál falta.
+  minio-credenciales:
+    <<: *minio-image
+    profiles: ["minio"]
+    network_mode: none
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /data                # la imagen declara VOLUME /data: sin esto Docker crea un volumen anónimo en disco
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        ok=1
+        check() { if [ "$${#2}" -lt "$$3" ]; then echo "FALTA en .env: $$1 (mínimo $$3 caracteres)" >&2; ok=0; fi; }
+        check MINIO_ROOT_USER "$$MINIO_ROOT_USER" 3
+        check MINIO_ROOT_PASSWORD "$$MINIO_ROOT_PASSWORD" 12
+        check S3_ACCESS_KEY "$$S3_ACCESS_KEY" 3
+        check S3_SECRET_KEY "$$S3_SECRET_KEY" 12
+        if [ -n "$$S3_ACCESS_KEY" ] && [ "$$S3_ACCESS_KEY" = "$$MINIO_ROOT_USER" ]; then
+          echo "S3_ACCESS_KEY no puede ser igual a MINIO_ROOT_USER" >&2; ok=0
+        fi
+        if [ "$$ok" != 1 ]; then
+          echo "Se leen del .env de la carpeta de docker-compose.yml. Si una variable aparece dos veces, vale la última línea." >&2
+          echo "Para generarlas: README, paso 3 de la instalación." >&2
+          exit 1
+        fi
+        echo "credenciales de MinIO completas"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-}
+    restart: "no"
+
+  minio:
+    <<: [*hardening, *minio-image]
+    profiles: ["minio"]
+    depends_on:
+      minio-credenciales:
+        condition: service_completed_successfully
+    mem_limit: 1g
+    # Sin credenciales no arranca: así MinIO nunca cae en sus claves por defecto (minioadmin).
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        if [ "$${#MINIO_ROOT_USER}" -lt 3 ] || [ "$${#MINIO_ROOT_PASSWORD}" -lt 12 ]; then
+          echo "minio: definí MINIO_ROOT_USER y MINIO_ROOT_PASSWORD (12+ caracteres) en .env" >&2
+          exit 1
+        fi
+        exec minio server /data --console-address :9001
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-}
+      MINIO_UPDATE: "off"      # sin búsqueda de actualizaciones
+      MC_CONFIG_DIR: /tmp/.mc  # el healthcheck (mc) escribe su configuración en /tmp (tmpfs)
+    volumes:
+      - minio-data:/data
+    ports:
+      - "127.0.0.1:9000:9000"   # API S3 (también para usar el bucket desde el Mac con uv)
+      - "127.0.0.1:9001:9001"   # consola web
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  minio-init:
+    <<: *minio-image
+    profiles: ["minio"]
+    # Crea el bucket y el usuario de la app con una política limitada a ese bucket (idempotente).
+    entrypoint: ["/bin/bash", "/init.sh"]
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /data                # ídem: evita el volumen anónimo de la imagen
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      MINIO_URL: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-}
+      S3_BUCKET: ${S3_BUCKET:-api-agentes-btc}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-}
+      MC_CONFIG_DIR: /tmp/.mc
+    volumes:
+      - ./infra/minio/init.sh:/init.sh:ro
+      - ./infra/minio/policy.template.json:/policy.template.json:ro
+    depends_on:
+      minio:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  minio-data:

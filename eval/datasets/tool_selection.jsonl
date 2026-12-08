@@ -1,0 +1,4 @@
+{"query": "¿Conviene un long en BTC ahora?", "expected_tools": ["get_market_data"]}
+{"query": "¿El sentimiento acompaña un long en BTC?", "expected_tools": ["get_market_data", "get_sentiment"]}
+{"query": "Evaluá un long en BTC con las noticias recientes", "expected_tools": ["get_market_data", "search_news"]}
+{"query": "¿Dónde va el stop según ATR para BTC?", "expected_tools": ["get_market_data", "search_knowledge_base"]}

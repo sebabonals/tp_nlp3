@@ -1,0 +1,4 @@
+{
+  "long": "Tendencia alcista con EMA20 por encima de EMA50, RSI sin sobrecompra e histograma MACD positivo. Stop a 1,5×ATR y objetivo a 3×ATR, con relación riesgo/beneficio de 2.",
+  "no_operar": "Las condiciones no confirman un long: la tendencia de las medias no es alcista o el RSI y el MACD no acompañan. Conviene esperar una señal más clara."
+}

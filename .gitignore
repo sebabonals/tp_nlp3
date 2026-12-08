@@ -1,0 +1,10 @@
+# Secretos
+.env
+# Entorno y cachés de desarrollo
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+# Solo si se activa logging.app_log (por defecto el log va a consola)
+logs/

@@ -1,0 +1,20 @@
+# Configuración de la pantalla (uv run --group ui streamlit run ui/app.py).
+
+[server]
+address = "127.0.0.1"   # solo desde esta computadora
+port = 8501
+headless = true         # no pide un email al arrancar; abrir http://127.0.0.1:8501
+
+[browser]
+gatherUsageStats = false  # sin telemetría de Streamlit
+
+[client]
+toolbarMode = "minimal"
+
+# Color de acento azul en los dos modos (el rojo por defecto se confunde con las velas bajistas).
+# La pantalla sigue el modo claro u oscuro del sistema.
+[theme.light]
+primaryColor = "#2370cd"
+
+[theme.dark]
+primaryColor = "#257de0"
